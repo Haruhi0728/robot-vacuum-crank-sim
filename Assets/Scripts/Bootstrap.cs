@@ -99,12 +99,13 @@ public static class Bootstrap
         cam.nearClipPlane = 0.05f;
         cam.farClipPlane = 30f;
 
-        // Near-overhead view (~79 deg down from horizontal) so the corridors read clearly
-        // over the 1.2m walls, with just enough horizontal offset to keep real
-        // perspective/depth (unlike the orthographic 2D camera) rather than a flat
-        // top-down look.
+        // Near-overhead view (~74 deg down from horizontal), offset along Z only (not X)
+        // so the course's X axis maps straight across the frame just like the 2D
+        // orthographic camera - no diagonal/diamond rotation - while the Z offset still
+        // gives real perspective depth (walls have visible height/parallax) instead of a
+        // flat top-down look.
         Vector3 target = new Vector3(SimConfig.CourseWidth * 0.5f, 0.3f, SimConfig.CourseHeight * 0.5f);
-        camGo.transform.position = new Vector3(target.x - 0.8f, 7.0f, target.z - 0.6f);
+        camGo.transform.position = new Vector3(target.x, 7.0f, target.z - 2.0f);
         camGo.transform.LookAt(target);
 
         if (tagAsMain)
