@@ -15,7 +15,14 @@ public static class Bootstrap
 
         BuildLighting();
         var course = CourseBuilder.Build();
-        BuildCamera();
+
+        // Both cameras always exist side by side (pick either in the Editor's Game view
+        // camera dropdown); PlayerPrefs (set by the recording tool before Play, readable
+        // here at runtime in both Editor and player) just decides which one is tagged
+        // "MainCamera" / has the AudioListener for the default Game view and Recorder.
+        bool use3D = PlayerPrefs.GetInt(Use3DCameraPrefKey, 0) == 1;
+        BuildCameraTopDown2D(!use3D);
+        BuildCameraPerspective3D(use3D);
 
         // Spawn with a tiny gap above the floor rather than exactly flush - starting in
         // exact zero-gap contact was causing a large initial penetration-correction pop
@@ -60,10 +67,11 @@ public static class Bootstrap
         RenderSettings.ambientLight = new Color(0.45f, 0.45f, 0.45f);
     }
 
-    static void BuildCamera()
+    public const string Use3DCameraPrefKey = "UseCameraMode3D";
+
+    static void BuildCameraTopDown2D(bool tagAsMain)
     {
-        var camGo = new GameObject("Main Camera");
-        camGo.tag = "MainCamera";
+        var camGo = new GameObject("Camera_TopDown2D");
         var cam = camGo.AddComponent<Camera>();
         cam.orthographic = true;
 
@@ -75,6 +83,34 @@ public static class Bootstrap
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 20f;
 
-        camGo.AddComponent<AudioListener>();
+        if (tagAsMain)
+        {
+            camGo.tag = "MainCamera";
+            camGo.AddComponent<AudioListener>();
+        }
+    }
+
+    static void BuildCameraPerspective3D(bool tagAsMain)
+    {
+        var camGo = new GameObject("Camera_Perspective3D");
+        var cam = camGo.AddComponent<Camera>();
+        cam.orthographic = false;
+        cam.fieldOfView = 45f;
+        cam.nearClipPlane = 0.05f;
+        cam.farClipPlane = 30f;
+
+        // Near-overhead view (~79 deg down from horizontal) so the corridors read clearly
+        // over the 1.2m walls, with just enough horizontal offset to keep real
+        // perspective/depth (unlike the orthographic 2D camera) rather than a flat
+        // top-down look.
+        Vector3 target = new Vector3(SimConfig.CourseWidth * 0.5f, 0.3f, SimConfig.CourseHeight * 0.5f);
+        camGo.transform.position = new Vector3(target.x - 0.8f, 7.0f, target.z - 0.6f);
+        camGo.transform.LookAt(target);
+
+        if (tagAsMain)
+        {
+            camGo.tag = "MainCamera";
+            camGo.AddComponent<AudioListener>();
+        }
     }
 }

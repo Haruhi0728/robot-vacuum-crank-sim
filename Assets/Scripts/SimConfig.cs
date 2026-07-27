@@ -44,9 +44,9 @@ public static class SimConfig
     public const float DesignMaxAccel = 0.75f;          // planner target, safety margin
     public const float HardAccelClamp = 0.95f;          // absolute safety clamp on applied force
 
-    public const float CruiseSpeed = 0.28f;             // m/s, straight-line cruise speed
+    public const float CruiseSpeed = 0.20f;             // m/s, straight-line cruise speed (kept low for margin in the 0.6m-wide corridors)
     public const float MaxAngularSpeedDeg = 150f;       // deg/s, in-place turn cruise
-    public const float MaxAngularAccelDeg = 180f;       // deg/s^2
+    public const float MaxAngularAccelDeg = 110f;       // deg/s^2
 
     public const float FixedTimestep = 0.01f; // 100 Hz, explicit & constant per requirement
 
@@ -75,7 +75,7 @@ public static class SimConfig
         // near wall at X=1.8 and caused a collision). The resulting ~2 degree diagonal
         // between them is negligible.
         new Vector2(1.85f, 1.4f),  // P3 across row2, rotation point (extra margin from X=2.4)
-        new Vector2(2.1f, 2.6f),   // P4 through connector B, into row3 (centered in the 1.8-2.4 band)
+        new Vector2(2.1f, 2.6f),   // P4 through connector B, into row3
         new Vector2(1.2f, 2.6f),   // P5 past the goal line, final stop
     };
 

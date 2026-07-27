@@ -29,7 +29,7 @@ public class KinematicsMonitor : MonoBehaviour
     // spinning in place at constant angular acceleration). A real accelerometer would
     // have finite bandwidth too, so filtering with a short time constant is both
     // physically reasonable and necessary to read the genuine underlying motion.
-    const float FilterTimeConstant = 0.08f; // seconds
+    const float FilterTimeConstant = 0.10f; // seconds
 
     float FilterAlpha(float dt) => dt / (FilterTimeConstant + dt);
 

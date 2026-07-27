@@ -17,7 +17,7 @@ using UnityEngine;
 public static class HeadlessRunner
 {
     const string ScenePath = "Assets/Scenes/SimulationScene.unity";
-    const double TimeoutRealSeconds = 45;
+    const double TimeoutRealSeconds = 90;
     const string ActiveKey = "HeadlessRunner_Active";
     const string StartTimeKey = "HeadlessRunner_StartRealTime";
 

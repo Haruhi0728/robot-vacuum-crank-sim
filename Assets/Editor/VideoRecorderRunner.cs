@@ -20,6 +20,7 @@ public static class VideoRecorderRunner
     const string ActiveKey = "VideoRecorderRunner_Active";
     const string StartTimeKey = "VideoRecorderRunner_StartRealTime";
     const string DoneTimeKey = "VideoRecorderRunner_DoneRealTime";
+    const string OutputNameKey = "VideoRecorderRunner_OutputName";
 
     static RecorderController controller;
     static bool recordingStarted;
@@ -30,9 +31,25 @@ public static class VideoRecorderRunner
             EditorApplication.update += Tick;
     }
 
-    [MenuItem("Tools/Record Simulation Video")]
-    public static void Run()
+    [MenuItem("Tools/Record Simulation Video (2D Top-Down)")]
+    public static void Run2D()
     {
+        PlayerPrefs.SetInt(Bootstrap.Use3DCameraPrefKey, 0);
+        PlayerPrefs.Save();
+        RunInternal("simulation_video");
+    }
+
+    [MenuItem("Tools/Record Simulation Video (3D Perspective)")]
+    public static void Run3D()
+    {
+        PlayerPrefs.SetInt(Bootstrap.Use3DCameraPrefKey, 1);
+        PlayerPrefs.Save();
+        RunInternal("simulation_video_3d");
+    }
+
+    static void RunInternal(string outputFileName)
+    {
+        SessionState.SetString(OutputNameKey, outputFileName);
         EditorSceneManager.OpenScene(ScenePath);
         SessionState.SetBool(ActiveKey, true);
         SessionState.SetFloat(StartTimeKey, (float)EditorApplication.timeSinceStartup);
@@ -61,7 +78,8 @@ public static class VideoRecorderRunner
 
         string outDir = Path.Combine(Application.dataPath, "..", "SimResults");
         Directory.CreateDirectory(outDir);
-        movieSettings.OutputFile = Path.Combine(outDir, "simulation_video");
+        string outputName = SessionState.GetString(OutputNameKey, "simulation_video");
+        movieSettings.OutputFile = Path.Combine(outDir, outputName);
 
         controllerSettings.AddRecorderSettings(movieSettings);
         controllerSettings.SetRecordModeToManual();

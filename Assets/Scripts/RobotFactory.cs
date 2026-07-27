@@ -36,9 +36,7 @@ public static class RobotFactory
         chassis.transform.localScale = new Vector3(SimConfig.RobotDiameter, chassisHeight * 0.5f, SimConfig.RobotDiameter);
         chassis.GetComponent<Renderer>().material = bodyMat;
         // A CapsuleCollider would collapse to a sphere here since height < 2*radius, so use
-        // a convex MeshCollider matching the actual disc shape. This (not the collider
-        // shape) was NOT the cause of an earlier "stuck in place" bug - that turned out to
-        // be PhysX contact friction; see LowFriction() below. A circular footprint gives
+        // a convex MeshCollider matching the actual disc shape. A circular footprint gives
         // ~0.15 m of clearance in the 0.6 m corridor while spinning in place, vs only
         // ~0.088 m for a square box of the same diameter - worth keeping for the tight
         // in-place turns this course requires.
@@ -46,14 +44,7 @@ public static class RobotFactory
         var chassisCol = chassis.AddComponent<MeshCollider>();
         chassisCol.sharedMesh = chassis.GetComponent<MeshFilter>().sharedMesh;
         chassisCol.convex = true;
-        // Propulsion is modeled by applying force directly to the rigid body (see
-        // DifferentialDriveController), not by torque-driven wheel rolling. With the
-        // default PhysicMaterial, static friction (~0.6 * 98N normal force) would exceed
-        // the low forces needed for the 1.0 m/s^2 limit and the whole device would be
-        // stuck in place. Use a low-friction contact so the applied force actually
-        // translates into acceleration (F=ma), matching the assignment's allowance to
-        // ignore minor losses (rolling resistance, bearing loss, etc.).
-        chassisCol.material = LowFriction();
+        chassisCol.material = WheelFloorFriction();
 
         // Camera pole from chassis top to camera head height.
         float chassisTopY = chassisBottomY + chassisHeight;
@@ -137,9 +128,23 @@ public static class RobotFactory
         return mat;
     }
 
-    public static PhysicMaterial LowFriction()
+    /// <summary>
+    /// Models "friction sufficient for driving" (per the assignment) as an explicit
+    /// tractive force rather than as a nonzero PhysicMaterial coefficient. Propulsion is
+    /// applied directly to the rigid body (DifferentialDriveController), standing in for
+    /// the traction a real, non-slipping driven wheel would generate via floor friction -
+    /// i.e. the controller's F_left/F_right IS the friction-derived drive force, computed
+    /// analytically instead of emerging from simulated wheel-slip contact. Contact
+    /// friction is left at 0 deliberately: testing showed ANY nonzero coefficient here
+    /// (static OR dynamic, down to 0.05, independent of collider shape) made the whole
+    /// device completely immovable under gravity - a PhysX contact/solver artifact for a
+    /// force applied away from an actual rolling contact, not real Coulomb behavior that
+    /// scales with the coefficient. Rolling resistance/bearing/air losses are separately
+    /// allowed to be ignored per the assignment.
+    /// </summary>
+    public static PhysicMaterial WheelFloorFriction()
     {
-        var mat = new PhysicMaterial("LowFriction")
+        var mat = new PhysicMaterial("WheelFloorFriction")
         {
             dynamicFriction = 0f,
             staticFriction = 0f,

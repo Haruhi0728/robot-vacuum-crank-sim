@@ -51,7 +51,7 @@ public static class CourseBuilder
         floor.transform.localPosition = new Vector3(cx, -0.05f, cz);
         floor.transform.localScale = new Vector3(SimConfig.CourseWidth + SimConfig.WallThickness * 2f, 0.1f, SimConfig.CourseHeight + SimConfig.WallThickness * 2f);
         floor.GetComponent<Renderer>().material = mat;
-        floor.GetComponent<Collider>().material = RobotFactory.LowFriction();
+        floor.GetComponent<Collider>().material = RobotFactory.WheelFloorFriction();
     }
 
     // Axis-aligned box wall spanning [xMin,xMax] x [zMin,zMax], full wall height.
@@ -96,23 +96,32 @@ public static class CourseBuilder
 
     static Collider BuildLineTrigger(Transform root, string name, float x, float zMin, float zMax, LineTrigger.Role role, Color color)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = name;
-        go.transform.SetParent(root);
         float cz = (zMin + zMax) * 0.5f;
         float sz = Mathf.Max(zMax - zMin, 0.001f);
-        go.transform.localPosition = new Vector3(x, 1.0f, cz);
-        go.transform.localScale = new Vector3(0.05f, 2.0f, sz);
 
-        var mat = NewMaterial(color);
-        mat.color = new Color(color.r, color.g, color.b, 0.4f);
-        go.GetComponent<Renderer>().material = mat;
-
-        var col = go.GetComponent<BoxCollider>();
+        // Detection volume: invisible (no renderer at all), tall enough to reliably
+        // catch the robot's collider regardless of any tilt, but purely functional.
+        var go = new GameObject(name);
+        go.transform.SetParent(root);
+        go.transform.localPosition = new Vector3(x, 0.6f, cz);
+        var col = go.AddComponent<BoxCollider>();
         col.isTrigger = true;
+        col.size = new Vector3(0.05f, 1.2f, sz);
 
         var lt = go.AddComponent<LineTrigger>();
         lt.role = role;
+
+        // Visual: a thin marking painted flat on the floor, like a real start/finish
+        // line, instead of a tall vertical panel that reads as (and hides the robot
+        // behind) a wall.
+        var mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        mark.name = name + "_FloorMark";
+        mark.transform.SetParent(root);
+        mark.transform.localPosition = new Vector3(x, 0.006f, cz);
+        mark.transform.localScale = new Vector3(0.06f, 0.012f, sz);
+        Object.Destroy(mark.GetComponent<Collider>());
+        var mat = NewMaterial(color);
+        mark.GetComponent<Renderer>().material = mat;
 
         return col;
     }
