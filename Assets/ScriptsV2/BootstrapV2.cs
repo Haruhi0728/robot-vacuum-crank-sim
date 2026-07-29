@@ -4,8 +4,10 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// V2 experiment entry point (separate from Bootstrap.cs/V1, which is left untouched as
 /// the known-good fallback). Same course, camera setup, timing/validation/logging as V1,
-/// but the robot is built by RobotFactoryV2 (real driven wheels) and driven by
-/// WheelDriveControllerV2 + TrajectoryPlannerV2 (faster tuning).
+/// and now the same robust flat-disc + direct-force actuation architecture too
+/// (RobotFactoryV2 + DifferentialDriveControllerV2) - see RobotFactoryV2's doc comment
+/// for why the earlier WheelCollider-based drive was replaced. TrajectoryPlannerV2 keeps
+/// its own tuning (SimConfigV2), independent of V1's.
 /// </summary>
 public static class BootstrapV2
 {
@@ -18,14 +20,7 @@ public static class BootstrapV2
         Physics.gravity = new Vector3(0f, -9.81f, 0f);
 
         BuildLighting();
-        var floorFriction = new PhysicMaterial("FloorDriveFriction")
-        {
-            dynamicFriction = SimConfigV2.WheelDynamicFriction,
-            staticFriction = SimConfigV2.WheelStaticFriction,
-            frictionCombine = PhysicMaterialCombine.Average,
-            bounceCombine = PhysicMaterialCombine.Minimum,
-        };
-        CourseBuilder.Build(floorFriction);
+        CourseBuilder.Build();
 
         bool use3D = PlayerPrefs.GetInt(Bootstrap.Use3DCameraPrefKey, 0) == 1;
         BuildCameraTopDown2D(!use3D);
@@ -33,7 +28,7 @@ public static class BootstrapV2
 
         Vector3 spawnPos = new Vector3(SimConfigV2.Waypoints[0].x, 0.01f, SimConfigV2.Waypoints[0].y);
         var robot = RobotFactoryV2.Create(spawnPos, SimConfig.SpawnRotation);
-        var chassisGo = robot.ChassisBody.gameObject;
+        var chassisGo = robot.Body.gameObject;
 
         var raceTimer = new GameObject("RaceTimer").AddComponent<RaceTimer>();
 
@@ -41,22 +36,18 @@ public static class BootstrapV2
         kinematics.cameraHeadTop = robot.CameraHead;
 
         var planner = chassisGo.AddComponent<TrajectoryPlannerV2>();
-        planner.body = robot.ChassisBody;
+        planner.body = robot.Body;
 
-        var drive = chassisGo.AddComponent<WheelDriveControllerV2>();
+        var drive = chassisGo.AddComponent<DifferentialDriveControllerV2>();
         drive.planner = planner;
         drive.wheelLeft = robot.WheelLeft;
         drive.wheelRight = robot.WheelRight;
 
         chassisGo.AddComponent<RunValidator>();
-        chassisGo.AddComponent<TipStabilizerV2>();
 
         var diag = chassisGo.AddComponent<DiagLoggerV2>();
-        diag.chassis = robot.ChassisBody;
-        diag.wheelLeft = robot.WheelLeft;
-        diag.wheelRight = robot.WheelRight;
+        diag.chassis = robot.Body;
         diag.planner = planner;
-        diag.drive = drive;
 
         var logger = new GameObject("DataLogger").AddComponent<DataLogger>();
         logger.kinematics = kinematics;
