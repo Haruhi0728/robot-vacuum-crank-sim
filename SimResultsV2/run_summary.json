@@ -1,0 +1,11 @@
+{
+  "completion_time_s": 116.1500,
+  "fixed_timestep_s": 0.01000,
+  "max_horizontal_accel_mps2": 1.02757,
+  "avg_horizontal_accel_mps2": 0.29888,
+  "max_speed_mps": 0.44592,
+  "max_yaw_rate_radps": 1.42949,
+  "max_jerk_mps3": 79.02857,
+  "invalidated": false,
+  "invalid_reason": ""
+}

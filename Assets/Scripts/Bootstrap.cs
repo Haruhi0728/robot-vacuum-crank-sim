@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Entry point: builds the entire scene (lighting, camera, course, robot, controllers)
@@ -10,6 +11,11 @@ public static class Bootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init()
     {
+        // Guard so this doesn't also fire (and build a duplicate scene) when the V2
+        // experiment's SimulationSceneV2 loads - AfterSceneLoad callbacks run on every
+        // scene load regardless of which script defines them.
+        if (SceneManager.GetActiveScene().name != "SimulationScene") return;
+
         Time.fixedDeltaTime = SimConfig.FixedTimestep;
         Physics.gravity = new Vector3(0f, -9.81f, 0f);
 

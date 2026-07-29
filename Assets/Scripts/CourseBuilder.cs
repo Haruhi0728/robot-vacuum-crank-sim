@@ -13,14 +13,17 @@ public static class CourseBuilder
         public Collider GoalTrigger;
     }
 
-    public static Result Build()
+    // floorFriction defaults to V1's zero-friction workaround (see RobotFactory.
+    // WheelFloorFriction) to keep the original scene's behavior unchanged; V2 passes a
+    // real, non-zero PhysicMaterial since its wheels rely on genuine friction for traction.
+    public static Result Build(PhysicMaterial floorFriction = null)
     {
         var root = new GameObject("Course").transform;
 
         var wallMat = NewMaterial(new Color(0.55f, 0.55f, 0.6f));
         var floorMat = NewMaterial(new Color(0.85f, 0.85f, 0.85f));
 
-        BuildFloor(root, floorMat);
+        BuildFloor(root, floorMat, floorFriction ?? RobotFactory.WheelFloorFriction());
         BuildOuterWalls(root, wallMat);
         BuildObstacleBlocks(root, wallMat);
 
@@ -41,7 +44,7 @@ public static class CourseBuilder
         return mat;
     }
 
-    static void BuildFloor(Transform root, Material mat)
+    static void BuildFloor(Transform root, Material mat, PhysicMaterial friction)
     {
         var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
         floor.name = "Floor";
@@ -51,7 +54,7 @@ public static class CourseBuilder
         floor.transform.localPosition = new Vector3(cx, -0.05f, cz);
         floor.transform.localScale = new Vector3(SimConfig.CourseWidth + SimConfig.WallThickness * 2f, 0.1f, SimConfig.CourseHeight + SimConfig.WallThickness * 2f);
         floor.GetComponent<Renderer>().material = mat;
-        floor.GetComponent<Collider>().material = RobotFactory.WheelFloorFriction();
+        floor.GetComponent<Collider>().material = friction;
     }
 
     // Axis-aligned box wall spanning [xMin,xMax] x [zMin,zMax], full wall height.

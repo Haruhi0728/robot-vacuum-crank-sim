@@ -13,6 +13,7 @@ public class DataLogger : MonoBehaviour
 {
     public KinematicsMonitor kinematics;
     public RaceTimer raceTimer;
+    public string outputDirName = "SimResults"; // V2 points this at "SimResultsV2" instead
 
     struct Sample
     {
@@ -67,7 +68,7 @@ public class DataLogger : MonoBehaviour
 
     void WriteResults()
     {
-        string dir = Path.Combine(Application.dataPath, "..", "SimResults");
+        string dir = Path.Combine(Application.dataPath, "..", outputDirName);
         Directory.CreateDirectory(dir);
 
         var csv = new StringBuilder();
