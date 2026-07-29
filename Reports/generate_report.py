@@ -117,17 +117,17 @@ def build_pdf(summary, rows):
     story.append(Image(graph_path, width=170 * mm, height=85 * mm))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph(
-        "赤線: カメラ頭頂部における水平合成加速度（重力成分を除く）。破線は必須条件の上限値 1.00 m/s²。"
-        "青線: 装置重心の並進速度。走行区間全体を通じて加速度は上限を下回っている。",
+        "赤線はカメラ頭頂部における水平合成加速度（重力成分を除く）を示しています。破線は必須条件の上限値 1.00 m/s²です。"
+        "青線は装置重心の並進速度です。走行区間全体を通じて加速度は上限を下回っています。",
         style_body))
 
     story.append(Spacer(1, 6 * mm))
     story.append(Paragraph("計測方法について", style_h2))
     story.append(Paragraph(
-        "計測は装置がスタートラインに接触した時点で開始し、ゴールラインを完全に通過した時点で終了した。"
+        "計測は装置がスタートラインに接触した時点で開始し、ゴールラインを完全に通過した時点で終了しました。"
         "水平合成加速度はカメラ頭頂部（床上1.00m）について、剛体の一般公式 "
         "a = a_com + α×r + ω×(ω×r) （r: 重心からカメラ頭頂部への変位ベクトル）を用いて"
-        f"Fixed Timestep（{summary['fixed_timestep_s']*1000:.0f}ms）ごとに算出した。",
+        f"Fixed Timestep（{summary['fixed_timestep_s']*1000:.0f}ms）ごとに算出しました。",
         style_body))
 
     doc.build(story)
